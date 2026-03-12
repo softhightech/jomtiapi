@@ -1,0 +1,4 @@
+{
+  "name": "generate-ai-description",
+  "welcome": "Welcome to the {{target}} extension!"
+}
