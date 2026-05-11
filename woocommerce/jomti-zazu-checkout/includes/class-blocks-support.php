@@ -56,6 +56,12 @@ class Blocks_Support extends \Automattic\WooCommerce\Blocks\Payments\Integration
             true
         );
 
+        wp_add_inline_script(
+            'jomti-zazu-blocks',
+            'window.JomtiZazuStoreApiNonce = ' . wp_json_encode( wp_create_nonce( 'wc_store_api' ) ) . ';',
+            'before'
+        );
+
         wp_enqueue_style(
             'jomti-zazu-checkout',
             JOMTI_ZAZU_CHECKOUT_URL . 'assets/css/checkout.css',

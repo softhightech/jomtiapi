@@ -19,7 +19,7 @@ class Gateway extends \WC_Payment_Gateway {
      *
      * @var string
      */
-    private const JOMTI_API_URL = 'http://127.0.0.1:8000/api/woocommerce/zazu-checkout';
+    private const JOMTI_API_URL = 'https://jomti.com/api/woocommerce/zazu-checkout';
     /**
     * @var \Jomti\Checkout\Api
      */

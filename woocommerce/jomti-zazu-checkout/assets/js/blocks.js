@@ -14,6 +14,81 @@
     var decode = window.wp.htmlEntities.decodeEntities;
     var el = window.wp.element.createElement;
 
+    function getStoreApiNonce() {
+        if (window.wc && window.wc.wcSettings && typeof window.wc.wcSettings.getSetting === 'function') {
+            var nonceFromSettings = window.wc.wcSettings.getSetting('storeApiNonce', '');
+            if (nonceFromSettings) {
+                return nonceFromSettings;
+            }
+        }
+
+        if (window.wcSettings && window.wcSettings.storeApiNonce) {
+            return window.wcSettings.storeApiNonce;
+        }
+
+        if (window.JomtiZazuStoreApiNonce) {
+            return window.JomtiZazuStoreApiNonce;
+        }
+
+        return '';
+    }
+
+    function isStoreApiUrl(url) {
+        try {
+            var parsed = new URL(url, window.location.origin);
+            return parsed.origin === window.location.origin && parsed.pathname.indexOf('/wc/store/') !== -1;
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function installStoreApiNonceFetchPatch() {
+        if (typeof window.fetch !== 'function' || window.__jomtiZazuStoreApiNoncePatchInstalled) {
+            return;
+        }
+
+        var originalFetch = window.fetch;
+
+        window.fetch = function (input, init) {
+            var nonce = getStoreApiNonce();
+
+            if (!nonce) {
+                return originalFetch.apply(this, arguments);
+            }
+
+            var requestUrl = input instanceof Request ? input.url : String(input || '');
+
+            if (!isStoreApiUrl(requestUrl)) {
+                return originalFetch.apply(this, arguments);
+            }
+
+            if (input instanceof Request) {
+                var requestHeaders = new Headers(input.headers || {});
+
+                if (!requestHeaders.has('Nonce') && !requestHeaders.has('X-WC-Store-API-Nonce')) {
+                    requestHeaders.set('Nonce', nonce);
+                }
+
+                input = new Request(input, { headers: requestHeaders });
+                return originalFetch.call(this, input, init);
+            }
+
+            init = init || {};
+            var headers = new Headers(init.headers || {});
+
+            if (!headers.has('Nonce') && !headers.has('X-WC-Store-API-Nonce')) {
+                headers.set('Nonce', nonce);
+            }
+
+            init.headers = headers;
+            return originalFetch.call(this, input, init);
+        };
+
+        window.__jomtiZazuStoreApiNoncePatchInstalled = true;
+    }
+
+    installStoreApiNonceFetchPatch();
+
     var title = decode(settings.title || 'Pay with Zazu');
     var description = decode(settings.description || 'Secure payment powered by Jomti.');
 
