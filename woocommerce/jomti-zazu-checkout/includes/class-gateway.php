@@ -123,6 +123,15 @@ class Gateway extends \WC_Payment_Gateway {
             return array( 'result' => 'fail' );
         }
 
+        // Validate currency
+        $accepted_currencies = array( 'MAD', 'USD' );
+        $order_currency = $order->get_currency();
+        if ( ! in_array( $order_currency, $accepted_currencies, true ) ) {
+            $this->api->log( 'error', 'Checkout blocked due to unsupported currency.', array( 'currency' => $order_currency ) );
+            wc_add_notice( __( 'This currency is not acceptable. Please choose another payment method or contact support.', 'jomti-zazu-checkout' ), 'error' );
+            return array( 'result' => 'fail' );
+        }
+
         $payload = $this->build_checkout_payload( $order );
    
         $response = $this->api->create_checkout_session(
