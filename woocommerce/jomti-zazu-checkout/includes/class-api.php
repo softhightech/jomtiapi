@@ -39,7 +39,8 @@ class Api {
      */
     public function create_checkout_session( $payload, $api_url, $api_key ) {
         $api_url = esc_url_raw( trim( (string) $api_url ) );
-        $api_key = sanitize_text_field( (string) $api_key );
+        $api_key =  (string) $api_key ;
+
 
         if ( '' === $api_url ) {
             return new \WP_Error( 'jomti_zazu_missing_api_url', __( 'Jomti API URL is missing.', 'jomti-zazu-checkout' ) );
@@ -51,18 +52,21 @@ class Api {
         }
 
         $body = wp_json_encode( $payload );
+                
 
         if ( false === $body ) {
             return new \WP_Error( 'jomti_zazu_invalid_payload', __( 'Unable to encode checkout payload.', 'jomti-zazu-checkout' ) );
         }
 
-        $this->log(
-            'info',
-            'Sending checkout payload.',
-            array(
-                'payload' => $payload,
-            )
-        );
+        // $this->log(
+        //     'info',
+        //     'Sending checkout payload.',
+        //     array(
+        //         'payload' => $payload,
+        //     )
+        // );
+        // echo $body;die;
+
 
         $response = wp_remote_post(
             $api_url,
@@ -74,12 +78,12 @@ class Api {
                     'Authorization' => 'Bearer ' . $api_key,
                     'Content-Type'  => 'application/json',
                     'Accept'        => 'application/json',
-                ),
+                ),           
                 'body'        => $body,
                 'data_format' => 'body',
             )
         );
-
+        
         if ( is_wp_error( $response ) ) {
             $this->log( 'error', 'Checkout API request failed.', array( 'error' => $response->get_error_message() ) );
             return new \WP_Error( 'jomti_zazu_request_failed', __( 'Could not contact Jomti backend. Please try again.', 'jomti-zazu-checkout' ) );

@@ -40,7 +40,7 @@ class Gateway extends \WC_Payment_Gateway {
         $this->method_title       = __( 'Jomti Zazu Checkout', 'jomti-zazu-checkout' );
         $this->method_description = __( 'Redirect customers to your secure Jomti-hosted payment page.', 'jomti-zazu-checkout' );
         $this->has_fields         = true;
-        $this->supports           = array( 'products' );
+        $this->supports           = array( 'products', 'refunds');
         $this->icon               = JOMTI_ZAZU_CHECKOUT_URL . 'assets/images/jomti-mark.svg';
 
         $this->api              = \Jomti\Checkout\Api::instance();
@@ -124,13 +124,13 @@ class Gateway extends \WC_Payment_Gateway {
         }
 
         $payload = $this->build_checkout_payload( $order );
-
+   
         $response = $this->api->create_checkout_session(
             $payload,
             self::JOMTI_API_URL,
             $this->api_key
         );
-
+        
         if ( is_wp_error( $response ) ) {
             $this->api->log(
                 'error',
@@ -191,20 +191,17 @@ class Gateway extends \WC_Payment_Gateway {
      * @return array
      */
     private function build_checkout_payload( \WC_Order $order ) {
+       
         $customer = $this->build_customer_payload( $order );
 
         return array(
-            'order_id'         => (int) $order->get_id(),
+            'order_id'         => (string) $order->get_id(),
             'amount'           => (float) $order->get_total(),
             'currency'         => (string) $order->get_currency(),
-            'first_name'       => $customer['first_name'],
-            'last_name'        => $customer['last_name'],
-            'email'            => $customer['email'],
-            'phone'            => $customer['phone'],
-            'customer'         => $customer,
-            'success_url'      => $this->get_return_url( $order ),
-            'cancel_url'       => $order->get_cancel_order_url_raw(),
+            'customer_email'            => $customer['email'],
+            'description'      => sprintf( 'Order #%d from WooCommerce store', $order->get_id() ),
         );
+         
     }
 
     /**
