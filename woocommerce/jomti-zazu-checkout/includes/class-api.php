@@ -56,11 +56,20 @@ class Api {
             return new \WP_Error( 'jomti_zazu_invalid_payload', __( 'Unable to encode checkout payload.', 'jomti-zazu-checkout' ) );
         }
 
+        $this->log(
+            'info',
+            'Sending checkout payload.',
+            array(
+                'payload' => $payload,
+            )
+        );
+
         $response = wp_remote_post(
             $api_url,
             array(
                 'method'      => 'POST',
-                'timeout'     => 45,
+                'timeout'     => 20,
+                'redirection' => 3,
                 'headers'     => array(
                     'Authorization' => 'Bearer ' . $api_key,
                     'Content-Type'  => 'application/json',

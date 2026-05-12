@@ -202,8 +202,6 @@ class Gateway extends \WC_Payment_Gateway {
             'email'            => $customer['email'],
             'phone'            => $customer['phone'],
             'customer'         => $customer,
-            'billing_address'  => $this->build_address_payload( $order, 'billing' ),
-            'shipping_address' => $this->build_address_payload( $order, 'shipping' ),
             'success_url'      => $this->get_return_url( $order ),
             'cancel_url'       => $order->get_cancel_order_url_raw(),
         );
