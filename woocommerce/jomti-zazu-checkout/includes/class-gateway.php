@@ -209,8 +209,8 @@ class Gateway extends \WC_Payment_Gateway {
             'currency'         => (string) $order->get_currency(),
             'customer_email'            => $customer['email'],
             'description'      => sprintf( 'Order #%d from WooCommerce store', $order->get_id() ),
+            'origin_url'       => $this->get_return_url($order),//home_url(),
         );
-         
     }
 
     /**
