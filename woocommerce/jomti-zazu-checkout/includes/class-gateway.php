@@ -56,6 +56,7 @@ class Gateway extends \WC_Payment_Gateway {
 
         add_action( 'woocommerce_update_options_payment_gateways_' . $this->id, array( $this, 'process_admin_options' ) );
         add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_checkout_assets' ) );
+        add_action( 'woocommerce_thankyou_' . $this->id, array( $this, 'verify_return_payment' ) );
     }
 
     /**
@@ -248,6 +249,87 @@ class Gateway extends \WC_Payment_Gateway {
             'state'      => (string) $order->{"get_{$type}_state"}(),
             'postcode'   => (string) $order->{"get_{$type}_postcode"}(),
             'country'    => (string) $order->{"get_{$type}_country"}(),
+        );
+    }
+
+    /**
+     * Verify payment after customer returns from Jomti payment page.
+     *
+     * Hooked into woocommerce_thankyou_{gateway_id}.
+     *
+     * @param int $order_id
+     * @return void
+     */
+    public function verify_return_payment( $order_id ) {
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended
+        if ( empty( $_GET['jomti_payment'] ) || empty( $_GET['transaction_id'] ) ) {
+            return;
+        }
+
+        $transaction_id = sanitize_text_field( wp_unslash( (string) $_GET['transaction_id'] ) );
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
+
+        $order = wc_get_order( absint( $order_id ) );
+
+        if ( ! $order instanceof \WC_Order ) {
+            $this->api->log( 'error', 'verify_return_payment: invalid order ID.', array( 'order_id' => $order_id ) );
+            return;
+        }
+
+        // Prevent duplicate verification if order is already paid.
+        if ( $order->is_paid() ) {
+            $this->api->log(
+                'info',
+                'verify_return_payment: order already paid, skipping.',
+                array(
+                    'order_id'       => $order->get_id(),
+                    'transaction_id' => $transaction_id,
+                )
+            );
+            return;
+        }
+
+        $result = $this->api->check_payment( $transaction_id, $this->api_key );
+
+        if ( is_wp_error( $result ) ) {
+            $this->api->log(
+                'error',
+                'verify_return_payment: API request failed.',
+                array(
+                    'order_id'       => $order->get_id(),
+                    'transaction_id' => $transaction_id,
+                    'code'           => $result->get_error_code(),
+                    'message'        => $result->get_error_message(),
+                )
+            );
+            return;
+        }
+
+        if ( ! is_array( $result ) || empty( $result['paid'] ) ) {
+            $this->api->log(
+                'error',
+                'verify_return_payment: invalid or unpaid response from API.',
+                array(
+                    'order_id'       => $order->get_id(),
+                    'transaction_id' => $transaction_id,
+                    'response'       => $result,
+                )
+            );
+            return;
+        }
+
+        $order->payment_complete( $transaction_id );
+        $order->update_status( 'processing' );
+        $order->add_order_note( __( 'Jomti payment verified successfully.', 'jomti-zazu-checkout' ) );
+        $order->save();
+
+        $this->api->log(
+            'info',
+            'verify_return_payment: payment verified and order marked as processing.',
+            array(
+                'order_id'       => $order->get_id(),
+                'transaction_id' => $transaction_id,
+            )
         );
     }
 

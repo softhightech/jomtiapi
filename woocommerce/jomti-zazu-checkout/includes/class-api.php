@@ -152,4 +152,68 @@ class Api {
 
         $logger->info( $message, array_merge( array( 'source' => $this->log_source ), $context ) );
     }
+
+    /**
+     * Check payment status with the Jomti backend.
+     *
+     * @param string $transaction_id
+     * @param string $api_key
+     * @return array|\WP_Error
+     */
+    public function check_payment( $transaction_id, $api_key ) {
+        $transaction_id = sanitize_text_field( (string) $transaction_id );
+        $api_key        = (string) $api_key;
+
+        if ( '' === $transaction_id ) {
+            return new \WP_Error( 'jomti_zazu_missing_transaction_id', __( 'Transaction ID is missing.', 'jomti-zazu-checkout' ) );
+        }
+
+        if ( '' === $api_key ) {
+            $this->log( 'error', 'Payment check blocked because API key is missing.' );
+            return new \WP_Error( 'jomti_zazu_missing_api_key', __( 'Jomti API Key is missing.', 'jomti-zazu-checkout' ) );
+        }
+
+        $url = 'https://jomti.com/api/woocommerce/check-payment/' . rawurlencode( $transaction_id );
+
+        $response = wp_remote_get(
+            $url,
+            array(
+                'timeout'     => 20,
+                'redirection' => 3,
+                'headers'     => array(
+                    'Authorization' => 'Bearer ' . $api_key,
+                    'Accept'        => 'application/json',
+                ),
+            )
+        );
+
+        if ( is_wp_error( $response ) ) {
+            $this->log( 'error', 'Check-payment API request failed.', array( 'error' => $response->get_error_message(), 'transaction_id' => $transaction_id ) );
+            return new \WP_Error( 'jomti_zazu_request_failed', __( 'Could not contact Jomti backend. Please try again.', 'jomti-zazu-checkout' ) );
+        }
+
+        $code      = (int) wp_remote_retrieve_response_code( $response );
+        $raw_body  = (string) wp_remote_retrieve_body( $response );
+        $json_body = json_decode( $raw_body, true );
+
+        if ( $code < 200 || $code >= 300 ) {
+            $this->log(
+                'error',
+                'Check-payment API returned non-success status code.',
+                array(
+                    'http_code'      => $code,
+                    'transaction_id' => $transaction_id,
+                    'body'           => wp_trim_words( $raw_body, 40, '...' ),
+                )
+            );
+            return new \WP_Error( 'jomti_zazu_bad_http_status', sprintf( __( 'Jomti backend returned HTTP %d.', 'jomti-zazu-checkout' ), $code ) );
+        }
+
+        if ( ! is_array( $json_body ) ) {
+            $this->log( 'error', 'Check-payment API returned invalid JSON payload.', array( 'transaction_id' => $transaction_id ) );
+            return new \WP_Error( 'jomti_zazu_invalid_json', __( 'Invalid response from Jomti backend.', 'jomti-zazu-checkout' ) );
+        }
+
+        return $json_body;
+    }
 }
