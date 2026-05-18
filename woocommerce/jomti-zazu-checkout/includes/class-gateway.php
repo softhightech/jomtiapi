@@ -37,7 +37,7 @@ class Gateway extends \WC_Payment_Gateway {
 
     public function __construct() {
         $this->id                 = 'jomti_zazu';
-        $this->method_title       = __( 'Jomti Zazu Checkout', 'jomti-zazu-checkout' );
+        $this->method_title       = __( 'Jomti Pay', 'jomti-zazu-checkout' );
         $this->method_description = __( 'Redirect customers to your secure Jomti-hosted payment page.', 'jomti-zazu-checkout' );
         $this->has_fields         = true;
         $this->supports           = array( 'products', 'refunds');
@@ -49,7 +49,7 @@ class Gateway extends \WC_Payment_Gateway {
         $this->init_form_fields();
         $this->init_settings();
 
-        $this->title       = (string) $this->get_option( 'title', __( 'Pay with Zazu', 'jomti-zazu-checkout' ) );
+        $this->title       = (string) $this->get_option( 'title', __( 'Pay with Jomti', 'jomti-zazu-checkout' ) );
         $this->description = (string) $this->get_option( 'description', __( 'Secure payment powered by Jomti.', 'jomti-zazu-checkout' ) );
         $this->enabled     = (string) $this->get_option( 'enabled', 'no' );
         $this->api_key     = (string) $this->get_option( 'api_key', '' );
