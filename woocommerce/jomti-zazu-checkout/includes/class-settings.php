@@ -66,10 +66,6 @@ class Settings {
             case 'enabled':
                 return 'yes' === $value ? 'yes' : 'no';
 
-            case 'title':
-            case 'description':
-                return sanitize_text_field( $value );
-
             case 'api_key':
                 return sanitize_text_field( $value );
 
@@ -85,23 +81,9 @@ class Settings {
         return array(
             'enabled'     => array(
                 'title'   => __( 'Enable/Disable', 'jomti-zazu-checkout' ),
-                'label'   => __( 'Enable Jomti Zazu Checkout', 'jomti-zazu-checkout' ),
+                'label'   => __( 'Enable Jomti Pay', 'jomti-zazu-checkout' ),
                 'type'    => 'checkbox',
                 'default' => 'no',
-            ),
-            'title'       => array(
-                'title'       => __( 'Payment title', 'jomti-zazu-checkout' ),
-                'type'        => 'text',
-                'default'     => __( 'Pay with Zazu', 'jomti-zazu-checkout' ),
-                'desc_tip'    => true,
-                'description' => __( 'This controls the title customers see during checkout.', 'jomti-zazu-checkout' ),
-            ),
-            'description' => array(
-                'title'       => __( 'Payment description', 'jomti-zazu-checkout' ),
-                'type'        => 'textarea',
-                'default'     => __( 'Secure payment powered by Jomti.', 'jomti-zazu-checkout' ),
-                'desc_tip'    => true,
-                'description' => __( 'Displayed under the payment method on the checkout page.', 'jomti-zazu-checkout' ),
             ),
             'api_key'     => array(
                 'title'       => __( 'Jomti API Key', 'jomti-zazu-checkout' ),

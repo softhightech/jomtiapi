@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name: Jomti Zazu Checkout
+ * Plugin Name: Jomti Pay
  * Plugin URI: https://example.com/
  * Description: WooCommerce payment gateway for secure Jomti-hosted checkout sessions.
  * Version: 1.2.0
@@ -101,7 +101,7 @@ function jomti_zazu_checkout_missing_woocommerce_notice() {
         return;
     }
 
-    echo '<div class="notice notice-error"><p>' . esc_html__( 'Jomti Zazu Checkout requires WooCommerce to be installed and active.', 'jomti-zazu-checkout' ) . '</p></div>';
+    echo '<div class="notice notice-error"><p>' . esc_html__( 'Jomti Pay requires WooCommerce to be installed and active.', 'jomti-zazu-checkout' ) . '</p></div>';
 }
 
 /**
@@ -116,8 +116,8 @@ function jomti_zazu_checkout_register_admin_shortcut() {
 
     add_submenu_page(
         'woocommerce',
-        __( 'Jomti Zazu Checkout', 'jomti-zazu-checkout' ),
-        __( 'Jomti Zazu Checkout', 'jomti-zazu-checkout' ),
+        __( 'Jomti Pay', 'jomti-zazu-checkout' ),
+        __( 'Jomti Pay', 'jomti-zazu-checkout' ),
         'manage_woocommerce',
         'jomti-zazu-checkout-settings',
         'jomti_zazu_checkout_render_admin_shortcut'
