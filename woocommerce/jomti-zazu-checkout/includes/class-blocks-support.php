@@ -79,7 +79,7 @@ class Blocks_Support extends \Automattic\WooCommerce\Blocks\Payments\Integration
      */
     public function get_payment_method_data() {
         return array(
-            'title'       => 'Pay with Zazu',
+            'title'       => 'Pay with credit & debit cards',
             'description' => 'Secure payment powered by Jomti',
             'supports'    => array( 'products' ),
         );
