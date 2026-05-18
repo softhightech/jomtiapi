@@ -1,0 +1,61 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Session {
+  id                 String    @id @default(cuid())
+  shop               String    @unique
+  state              String
+  isOnline           Boolean   @default(false)
+  scope              String?
+  expires            DateTime?
+  accessToken        String?
+  userId             BigInt?
+  firstName          String?
+  lastName           String?
+  email              String?
+  accountOwner       Boolean?
+  locale             String?
+  collaborator       Boolean?
+  emailVerified      Boolean?
+  onlineAccessInfo   Json?
+  
+  // These fields are required for token exchange authentication
+  refreshToken       String?   // ← Add this field
+  refreshTokenExpires DateTime? // ← Add this field
+
+  @@map("sessions")
+}
+
+// Your existing Jomti models
+model JomtiSettings {
+  id        String   @id @default(cuid())
+  shop      String   @unique
+  apiKey    String?
+  lang      String   @default("en")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("jomti_settings")
+}
+
+model JomtiLog {
+  id              String   @id @default(cuid())
+  shop            String
+  productId       String
+  remoteId        String?
+  status          String?
+  isSent          Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("jomti_logs")
+}
